@@ -84,7 +84,7 @@ on:
         required: false
         default: "128"
       upload_model_first:
-        description: "Download model to Azure Blob Storage before benchmarking (requires STORAGE_ACCOUNT_NAME secret)"
+        description: "Upload model to Azure Blob Storage before benchmarking (requires STORAGE_ACCOUNT_NAME secret)"
         required: false
         default: "false"
         type: choice
@@ -377,7 +377,7 @@ jobs:
           type:                              deploymentStack
           operation:                         delete
           scope:                             resourceGroup
-          name:                             benchmark-stack
+          name:                              benchmark-stack
           subscription-id:                   ${{ secrets.AZURE_SUBSCRIPTION_ID }}
           resource-group-name:               ${{ needs.preflight.outputs.resource_group }}
           action-on-unmanage-resources:      delete

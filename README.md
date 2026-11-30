@@ -161,8 +161,7 @@ In **Settings → Secrets and variables → Actions**, add:
 | `SSH_PRIVATE_KEY` | Matching RSA private key – used by Ansible to SSH into the VMs |
 | `HF_TOKEN` | Hugging Face access token (read) |
 | `HF_USERNAME` | Hugging Face username |
-| `STORAGE_ACCOUNT_NAME` | *(Optional)* Azure Storage Account for model caching |
-| `STORAGE_SAS_TOKEN` | *(Optional)* SAS token for the storage account |
+| `STORAGE_ACCOUNT_NAME` | *(Optional)* Azure Storage Account for model caching (VMs authenticate with a managed identity; no SAS token needed) |
 
 ### 3. Run the workflow
 
@@ -227,9 +226,14 @@ Use the model cache (Blob Storage) for models > 5 GB to avoid HF throttling.
 To avoid re-downloading a large model from Hugging Face for every VM:
 
 1. Create an Azure Storage Account with a blob container (`model-cache`)
-2. Set `STORAGE_ACCOUNT_NAME` and `STORAGE_SAS_TOKEN` secrets
-3. Enable **Upload Model to Blob Storage** in the workflow
-4. The first VM to encounter a cache miss will upload to blob after downloading
+2. Set the `STORAGE_ACCOUNT_NAME` secret. The VMs read the cache with a
+   user-assigned managed identity (Storage Blob Data Reader), so no SAS token
+   is needed.
+3. Set `upload_model_first` to `true` when running the workflow.
+4. The upload job downloads the model from Hugging Face on the runner and
+   copies it to blob storage before the VMs are deployed. Each VM restores the
+   model from the cache and falls back to Hugging Face on a cache miss; VMs
+   never upload to the cache.
 
 ```bash
 # Manual upload
@@ -268,14 +272,17 @@ az account set --subscription <id>
 # 2. Create resource group
 az group create --name rg-ai-benchmark --location eastus
 
-# 3. Deploy Bicep
-az deployment group create \
-  --resource-group rg-ai-benchmark \
-  --template-file  bicep/main.bicep \
-  --parameters     bicep/main.bicepparam \
-  --parameters     sshPublicKey="$(cat ~/.ssh/id_rsa.pub)" \
-                   modelId="<owner/repo-gguf>" \
-  --name           benchmark-$(date +%s)
+# 3. Deploy Bicep as a deployment stack (same stack name as CI, so step 5 can delete it)
+az stack group create \
+  --name                 benchmark-stack \
+  --resource-group       rg-ai-benchmark \
+  --template-file        bicep/main.bicep \
+  --parameters           bicep/main.bicepparam \
+  --parameters           sshPublicKey="$(cat ~/.ssh/id_rsa.pub)" \
+                         modelId="<owner/repo-gguf>" \
+  --action-on-unmanage   deleteResources \
+  --deny-settings-mode   none \
+  --yes
 
 # 4. Run benchmarks with Ansible
 chmod +x scripts/*.sh
@@ -322,8 +329,8 @@ az stack group delete \
   target subscription. Then configure the variable group automatically:
 
    ```bash
-    SSH_PUBLIC_KEY_FILE="$HOME/.ssh/benchmark_key.pub"
-    SSH_PRIVATE_KEY_FILE="$HOME/.ssh/benchmark_key"
+   SSH_PUBLIC_KEY_FILE="$HOME/.ssh/benchmark_key.pub"
+   SSH_PRIVATE_KEY_FILE="$HOME/.ssh/benchmark_key"
    HF_TOKEN=hf_... HF_USERNAME=your-user \
    bash scripts/setup-azure-devops.sh \
      --organization https://dev.azure.com/ORG \

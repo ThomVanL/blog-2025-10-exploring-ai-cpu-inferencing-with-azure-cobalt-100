@@ -3,7 +3,7 @@
 // Scope : Resource Group
 // Deploys one Linux VM per SKU, installs llama.cpp via cloud-init,
 // then benchmarks a Hugging Face GGUF model at runtime (Ansible over SSH
-// in GitHub Actions; Azure Run Command in Azure Pipelines).
+// in both GitHub Actions and Azure Pipelines).
 // =============================================================================
 targetScope = 'resourceGroup'
 
