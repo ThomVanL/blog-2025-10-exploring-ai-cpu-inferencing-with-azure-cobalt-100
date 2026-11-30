@@ -51,12 +51,15 @@ echo "SKUs JSON : ${VM_SKUS_JSON}"
 if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
   # GitHub Actions mode
   #
-  # azure/arm-deploy@v2 builds the az CLI command as a single string and parses
-  # it with @actions/exec argStringToArray, which strips bare double-quotes.
-  # A plain JSON array such as ["a","b"] therefore arrives at az as [a,b] –
-  # invalid JSON.  Wrapping the value in outer double-quotes and escaping the
-  # inner ones ( "[\"a\",\"b\"]" ) causes argStringToArray to treat the
-  # contents as a quoted token and preserve the embedded quotes verbatim.
+  # The workflow deploys with azure/bicep-deploy@v2, which calls the Azure SDK
+  # directly and consumes the plain JSON array from vm_skus_json_raw.
+  #
+  # vm_skus_json keeps the escaped form needed by the former azure/arm-deploy@v2
+  # action. That action built the az CLI command as a single string and parsed
+  # it with @actions/exec argStringToArray, which strips bare double-quotes, so
+  # a plain JSON array such as ["a","b"] arrived at az as [a,b] – invalid JSON.
+  # Wrapping the value in outer double-quotes and escaping the inner ones
+  # ( "[\"a\",\"b\"]" ) made argStringToArray preserve the embedded quotes.
   VM_SKUS_JSON_ESCAPED="\"${VM_SKUS_JSON//\"/\\\"}\""
   VM_NAMES_JSON="$(echo "${VM_NAMES}" | tr ' ' '\n' | jq -R . | jq -sc .)"
   echo "vm_names=${VM_NAMES}"                   >> "${GITHUB_OUTPUT}"

@@ -5,7 +5,7 @@
 #
 # Variable Groups / Secrets required (configure in Library → Variable groups):
 #   Variable group: "ai-benchmark-secrets"
-#     AZURE_SERVICE_CONNECTION  – Azure DevOps service connection name
+#     AZURE_SERVICE_CONNECTION   – Azure DevOps service connection name
 #     SSH_PUBLIC_KEY             – SSH public key for VM auth
 #     SSH_PRIVATE_KEY            – matching private key used by Ansible
 #     HF_TOKEN                   – Hugging Face access token (read)
@@ -230,8 +230,8 @@ stages:
                 echo "Identity name: ${IDENTITY_NAME}"
                 echo "VNet name:     ${VNET_NAME}"
             env:
-              VM_SKUS_JSON:        $(vmSkusJson)
-              SSH_PUBLIC_KEY:      $(SSH_PUBLIC_KEY)
+              VM_SKUS_JSON:         $(vmSkusJson)
+              SSH_PUBLIC_KEY:       $(SSH_PUBLIC_KEY)
               STORAGE_ACCOUNT_NAME: $(STORAGE_ACCOUNT_NAME)
 
   # ─── Stage 4: Run benchmarks from an Ansible control node ──────────────────
@@ -318,8 +318,8 @@ stages:
                   --inventory "$(Agent.TempDirectory)/benchmark-inventory.ini" \
                   ansible/benchmark.yml
             env:
-              BENCHMARK_SERIAL:             ${{ parameters.benchmarkSerial }}
-              BENCHMARK_TIMEOUT:            $(benchmarkTimeout)
+              BENCHMARK_SERIAL:              ${{ parameters.benchmarkSerial }}
+              BENCHMARK_TIMEOUT:             $(benchmarkTimeout)
               HF_TOKEN:                      $(HF_TOKEN)
               HF_USERNAME:                   $(HF_USERNAME)
               MODEL_ID:                      ${{ parameters.modelId }}

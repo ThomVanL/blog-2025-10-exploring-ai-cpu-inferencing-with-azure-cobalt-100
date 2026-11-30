@@ -4,7 +4,8 @@
 //
 // NOTE: Hugging Face credentials (hfUsername, hfToken) and model details
 // (modelFilename) are NOT Bicep parameters – they are injected at runtime
-// into benchmark.sh by the workflow (Ansible env vars or Azure Run Command).
+// into benchmark.sh as environment variables by the Ansible playbook (or by
+// the legacy run-benchmarks.sh script).
 // =============================================================================
 using './main.bicep'
 
@@ -41,7 +42,7 @@ param modelId = 'unsloth/gemma-4-E4B-it-qat-GGUF'
 
 // Azure Blob Storage for model caching.  Provide an existing storage account
 // name to enable caching and avoid repeated downloads from Hugging Face.
-// Leave empty to skip caching (use --sequential in the workflow in that case).
+// Leave empty to skip caching (keep BENCHMARK_SERIAL=1 in that case).
 param storageAccountName  = ''
 param modelCacheContainer = 'model-cache'
 

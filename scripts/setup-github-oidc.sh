@@ -21,8 +21,8 @@ Options:
   --subject SUBJECT     Use an explicit GitHub OIDC subject instead of --branch
   --credential-name NAME
                         Federated credential name (default: github-actions)
-  --role NAME            Azure role to assign (default: Contributor)
-  --scope SCOPE          RBAC scope (default: /subscriptions/<current subscription>)
+  --role NAME           Azure role to assign (default: Contributor)
+  --scope SCOPE         RBAC scope (default: /subscriptions/<current subscription>)
   --subscription-id ID  Select this Azure subscription before creating resources
   --tenant-id ID        Expected Entra tenant ID; fail if it does not match
   -h, --help            Show this help

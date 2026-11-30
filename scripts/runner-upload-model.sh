@@ -3,9 +3,10 @@
 # runner-upload-model.sh – Runner-side wrapper: install dependencies and upload
 #                          a GGUF model to Azure Blob Storage.
 #
-# Intended to be called from an Azure Pipelines AzureCLI@2 task with
-# scriptLocation: scriptPath.  The AzureCLI@2 task provides Azure CLI
-# credentials automatically so azcopy can use CLI-based authentication.
+# Intended to be called from a CI runner that is already signed in to Azure
+# CLI: a GitHub Actions step after azure/login, or an Azure Pipelines
+# AzureCLI@2 task with scriptLocation: scriptPath.  Either provides Azure CLI
+# credentials so azcopy can use CLI-based authentication.
 #
 # Required environment variables (set as task env or pipeline variables):
 #   HF_TOKEN             – Hugging Face access token
